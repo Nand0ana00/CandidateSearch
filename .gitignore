@@ -1,0 +1,52 @@
+# =========================
+# Environment & Secrets
+# =========================
+.env
+.env.*
+!.env.example
+*.secret.json
+
+# =========================
+# Node / React / Vite
+# =========================
+node_modules/
+dist/
+.vite/
+*.local
+
+# =========================
+# .NET / ASP.NET Core
+# =========================
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# =========================
+# Test & Coverage
+# =========================
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# =========================
+# Logs & Temporary Files
+# =========================
+*.log
+*.tmp
+*.bak
+
+# =========================
+# IDE
+# =========================
+.idea/
+.DS_Store
+Thumbs.db
+
+# =========================
+# Local Database / Exports
+# =========================
+*.dump
+*.backup
