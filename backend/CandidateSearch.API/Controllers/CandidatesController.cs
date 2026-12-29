@@ -32,8 +32,8 @@ public class CandidatesController : ControllerBase
         [FromQuery] DateTimeOffset? createdTo = null,
         [FromQuery] DateTimeOffset? lastLoginFrom = null,
         [FromQuery] DateTimeOffset? lastLoginTo = null,
-        string sortBy = "createdAt",
-        string sortOrder = "desc")
+        [FromQuery] string sortBy = "createdAt",
+        [FromQuery] string sortOrder = "desc")
     {
         // Get logged-in candidate ID and tenant ID from JWT
         var candidateId = User.FindFirstValue(
@@ -55,8 +55,6 @@ public class CandidatesController : ControllerBase
                 message = "Invalid pagination parameters."
             });
         }
-
-
 
         if (name?.Length > 150 ||
             gender?.Length > 30 ||
@@ -93,11 +91,11 @@ public class CandidatesController : ControllerBase
             });
         }
 
-
+        // Validate date ranges
         if ((createdFrom.HasValue && createdTo.HasValue &&
-            createdFrom > createdTo) ||
+             createdFrom > createdTo) ||
             (lastLoginFrom.HasValue && lastLoginTo.HasValue &&
-            lastLoginFrom > lastLoginTo))
+             lastLoginFrom > lastLoginTo))
         {
             return BadRequest(new
             {
@@ -105,30 +103,68 @@ public class CandidatesController : ControllerBase
             });
         }
 
+        // Validate sorting
+        sortBy = sortBy.Trim().ToLowerInvariant();
+        sortOrder = sortOrder.Trim().ToLowerInvariant();
+
+        var allowedSortFields = new[]
+        {
+            "name",
+            "age",
+            "dateofbirth",
+            "createdat",
+            "lastloginat"
+        };
+
+        if (!allowedSortFields.Contains(sortBy))
+        {
+            return BadRequest(new
+            {
+                message = "Invalid sort field."
+            });
+        }
+
+        if (sortOrder != "asc" && sortOrder != "desc")
+        {
+            return BadRequest(new
+            {
+                message = "Invalid sort order."
+            });
+        }
+
         // Calculate pagination safely
         var skip = (long)(page - 1) * pageSize;
 
-        // Base query: tenant isolation and exclude current candidate
+        // Base query: enforce tenant isolation
+        // and exclude the currently logged-in candidate
         var query = _db.Candidates
             .AsNoTracking()
-            .Where(c => c.TenantId == currentTenantId &&
-                        c.Id != currentCandidateId);
+            .Where(c =>
+                c.TenantId == currentTenantId &&
+                c.Id != currentCandidateId);
 
         // Name filter
         if (!string.IsNullOrWhiteSpace(name))
         {
+            var searchName = name.Trim();
+
             query = query.Where(c =>
-                EF.Functions.ILike(c.Name!, $"%{name}%"));
+                EF.Functions.ILike(
+                    c.Name!,
+                    $"%{searchName}%"));
         }
 
         // Gender filter
         if (!string.IsNullOrWhiteSpace(gender))
         {
+            var searchGender = gender.Trim();
+
             query = query.Where(c =>
-                EF.Functions.ILike(c.Gender!, gender));
+                EF.Functions.ILike(
+                    c.Gender!,
+                    searchGender));
         }
 
-        // Education filter
         // Education multi-select filter
         if (!string.IsNullOrWhiteSpace(education))
         {
@@ -136,21 +172,26 @@ public class CandidatesController : ControllerBase
                 .Split(',', StringSplitOptions.RemoveEmptyEntries)
                 .Select(e => e.Trim())
                 .Where(e => !string.IsNullOrWhiteSpace(e))
-                .Distinct()
+                .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             if (educationList.Count > 0)
             {
                 query = query.Where(c =>
-                    educationList.Contains(c.Education!));
+                    c.Education != null &&
+                    educationList.Contains(c.Education));
             }
         }
 
         // Location filter
         if (!string.IsNullOrWhiteSpace(location))
         {
+            var searchLocation = location.Trim();
+
             query = query.Where(c =>
-                EF.Functions.ILike(c.Location!, $"%{location}%"));
+                EF.Functions.ILike(
+                    c.Location!,
+                    $"%{searchLocation}%"));
         }
 
         // Age filters
@@ -176,9 +217,7 @@ public class CandidatesController : ControllerBase
                 c.DateOfBirth.Value >= earliestDob);
         }
 
-
-
-
+        // Created date filters
         if (createdFrom.HasValue)
         {
             query = query.Where(c =>
@@ -190,8 +229,6 @@ public class CandidatesController : ControllerBase
             query = query.Where(c =>
                 c.CreatedAt <= createdTo.Value);
         }
-
-
 
         // Last login date filters
         if (lastLoginFrom.HasValue)
@@ -208,48 +245,52 @@ public class CandidatesController : ControllerBase
                 c.LastLoginAt.Value <= lastLoginTo.Value);
         }
 
-        sortBy = sortBy.ToLower();
-        sortOrder = sortOrder.ToLower();
-
-        if (sortBy != "name" &&
-            sortBy != "age"&&
-            sortBy != "dateofbirth" &&
-            sortBy != "createdat" &&
-            sortBy != "lastloginat")
-        {
-            return BadRequest(new { message = "Invalid sort field." });
-        }
-
-        if (sortOrder != "asc" && sortOrder != "desc")
-        {
-            return BadRequest(new { message = "Invalid sort order." });
-        }
-
+        // Sorting with stable secondary ordering
         query = (sortBy, sortOrder) switch
         {
-            ("name", "asc") => query.OrderBy(c => c.Name),
-            ("name", "desc") => query.OrderByDescending(c => c.Name),
+            ("name", "asc") =>
+                query.OrderBy(c => c.Name)
+                     .ThenBy(c => c.Id),
 
-            // Age sorting
+            ("name", "desc") =>
+                query.OrderByDescending(c => c.Name)
+                     .ThenBy(c => c.Id),
+
             // Younger candidates first
-            ("age", "asc") => query
-                .OrderBy(c => c.DateOfBirth == null)
-                .ThenByDescending(c => c.DateOfBirth),
+            ("age", "asc") =>
+                query.OrderBy(c => c.DateOfBirth == null)
+                     .ThenByDescending(c => c.DateOfBirth)
+                     .ThenBy(c => c.Id),
 
             // Older candidates first
-            ("age", "desc") => query
-                .OrderBy(c => c.DateOfBirth == null)
-                .ThenBy(c => c.DateOfBirth),
+            ("age", "desc") =>
+                query.OrderBy(c => c.DateOfBirth == null)
+                     .ThenBy(c => c.DateOfBirth)
+                     .ThenBy(c => c.Id),
 
+            ("dateofbirth", "asc") =>
+                query.OrderBy(c => c.DateOfBirth)
+                     .ThenBy(c => c.Id),
 
-            ("dateofbirth", "asc") => query.OrderBy(c => c.DateOfBirth),
-            ("dateofbirth", "desc") => query.OrderByDescending(c => c.DateOfBirth),
+            ("dateofbirth", "desc") =>
+                query.OrderByDescending(c => c.DateOfBirth)
+                     .ThenBy(c => c.Id),
 
-            ("createdat", "asc") => query.OrderBy(c => c.CreatedAt),
-            ("createdat", "desc") => query.OrderByDescending(c => c.CreatedAt),
+            ("createdat", "asc") =>
+                query.OrderBy(c => c.CreatedAt)
+                     .ThenBy(c => c.Id),
 
-            ("lastloginat", "asc") => query.OrderBy(c => c.LastLoginAt),
-            ("lastloginat", "desc") => query.OrderByDescending(c => c.LastLoginAt),
+            ("createdat", "desc") =>
+                query.OrderByDescending(c => c.CreatedAt)
+                     .ThenBy(c => c.Id),
+
+            ("lastloginat", "asc") =>
+                query.OrderBy(c => c.LastLoginAt)
+                     .ThenBy(c => c.Id),
+
+            ("lastloginat", "desc") =>
+                query.OrderByDescending(c => c.LastLoginAt)
+                     .ThenBy(c => c.Id),
 
             _ => query
         };
@@ -259,7 +300,6 @@ public class CandidatesController : ControllerBase
 
         // Retrieve paginated candidates
         var candidates = await query
-
             .Skip((int)Math.Min(skip, int.MaxValue))
             .Take(pageSize)
             .Select(c => new
@@ -275,6 +315,7 @@ public class CandidatesController : ControllerBase
             })
             .ToListAsync();
 
+        // Return paginated response
         return Ok(new
         {
             page,

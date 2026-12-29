@@ -1,4 +1,8 @@
-const API_URL = 'http://localhost:5171/api/candidates/search'
+const API_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '')
+
+if (!API_URL) {
+  throw new Error('VITE_API_BASE_URL is not configured.')
+}
 
 export interface Candidate {
   id: number
@@ -19,6 +23,7 @@ export interface CandidateResponse {
 }
 
 export interface SearchFilters {
+  name?: string
   minAge?: string
   maxAge?: string
   gender?: string
@@ -32,51 +37,60 @@ export interface SearchFilters {
   pageSize?: number
   sortBy?: string
   sortOrder?: string
-  
 }
 
 export async function searchCandidates(
   filters: SearchFilters
 ): Promise<CandidateResponse> {
-
   const token = localStorage.getItem('token')
 
   if (!token) {
+    window.location.href = '/login'
     throw new Error('Please login again.')
   }
 
   const params = new URLSearchParams()
 
   Object.entries(filters).forEach(([key, value]) => {
-    if (value !== undefined && value !== '') {
-      if (Array.isArray(value)) {
-        if (value.length > 0) {
-          params.append(key, value.join(','))
-        }
-      } else {
-        params.append(key, String(value))
+    if (value === undefined || value === '') return
+
+    if (Array.isArray(value)) {
+      if (value.length > 0) {
+        params.set(key, value.join(','))
       }
+    } else {
+      params.set(key, String(value))
     }
   })
 
-  const response = await fetch(`${API_URL}?${params.toString()}`, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json'
+  try {
+    const response = await fetch(
+      `${API_URL}/api/candidates/search?${params.toString()}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json'
+        }
+      }
+    )
+
+    if (response.status === 401) {
+      localStorage.removeItem('token')
+      window.location.href = '/login'
+      throw new Error('Session expired. Please login again.')
     }
-  })
 
-  if (response.status === 401) {
-    localStorage.removeItem('token')
-    window.location.href = '/login'
-    throw new Error('Session expired. Please login again.')
+    if (!response.ok) {
+      throw new Error(
+        `Candidate search failed (HTTP ${response.status}).`
+      )
+    }
+
+    return await response.json() as CandidateResponse
+
+  } catch (error) {
+    if (error instanceof Error) throw error
+    throw new Error('Unable to connect to the server.', { cause: error })
   }
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => null)
-    throw new Error(error?.message || 'Failed to search candidates.')
-  }
-
-  return response.json()
 }

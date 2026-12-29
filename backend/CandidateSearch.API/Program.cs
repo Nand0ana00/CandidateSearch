@@ -116,3 +116,5 @@ app.MapGet("/health/db", async (AppDbContext db) =>
 
 
 app.Run();
+
+public partial class Program { }

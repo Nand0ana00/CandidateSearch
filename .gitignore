@@ -50,3 +50,15 @@ Thumbs.db
 # =========================
 *.dump
 *.backup
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large generated datasets
+performance/results/tenant1_90000_from_10000.csv
+performance/results/tenant2_90000_from_10000.csv
+
+# Published build output
+publish/
