@@ -75,3 +75,12 @@ Benchmark results are available in performance/results/.
 ## Security
 
 The application implements JWT authentication, password hashing and tenant-level data isolation.
+
+## Additional Assessment Documentation
+
+- Operational procedures: docs/operational-runbook.md
+- Assessment completion status: docs/assessment-status.md
+- Tenant isolation verification: performance/tenant_isolation_check.sql
+
+See these files for environment setup, benchmarking,
+tenant verification, troubleshooting and known limitations.

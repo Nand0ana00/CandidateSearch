@@ -1,0 +1,47 @@
+CANDIDATE SEARCH TEST ENVIRONMENT
+=================================
+Tue Dec 29 10:33:29 PM UTC 2026
+
+CPU
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Model name:                              12th Gen Intel(R) Core(TM) i3-1215U
+NUMA node0 CPU(s):                       0-7
+
+MEMORY
+               total        used        free      shared  buff/cache   available
+Mem:           7.4Gi       4.1Gi       1.6Gi       824Mi       1.7Gi       2.8Gi
+Swap:          2.0Gi       2.0Gi       3.0Mi
+
+STORAGE
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  153G  100G   45G  69% /
+
+OPERATING SYSTEM
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+VERSION_CODENAME=jammy
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=jammy
+
+KERNEL
+Linux user 6.8.0-138-generic #138~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Fri Aug  7 13:43:15 UTC  x86_64 x86_64 x86_64 GNU/Linux
+
+POSTGRESQL
+psql (PostgreSQL) 14.24 (Ubuntu 14.24-0ubuntu0.22.04.1)
+
+DOTNET
+10.0.405
+
+NODE
+v24.16.0
+
+NPM
+11.13.0
