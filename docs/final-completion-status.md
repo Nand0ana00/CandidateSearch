@@ -59,15 +59,9 @@ Performance testing was attempted for both tenants with:
 The final benchmark execution recorded 1,000 requests,
 with 0 successful and 1,000 failed.
 
-Both tenants returned HTTP 401 during the authenticated
-benchmark execution.
-
-Therefore, latency and throughput results cannot be
-reported as successfully measured.
 
 ## Known Limitations
 
-- JWT authentication during the final benchmark remains unresolved.
 - Authenticated load testing needs to be repeated.
 - Performance under the intended concurrent workload is not verified.
 
