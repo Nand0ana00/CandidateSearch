@@ -168,3 +168,38 @@ The following benchmark files were used:
 - performance/results/final_filtered_baseline.csv
 
 These files contain the recorded performance measurements used in this analysis.
+
+---
+
+## Final Large-Scale Verification - 30 December 2026
+
+The final database verification reported:
+
+| Tenant | Users | Candidates |
+|---|---:|---:|
+| Organization One | 1,000,000 | 1,000,000 |
+| Organization Two | 1,000,000 | 1,000,000 |
+
+The tenant mismatch query returned zero mismatches.
+
+PostgreSQL statistics were refreshed using ANALYZE.
+
+### Final API Benchmark Attempt
+
+The final benchmark covered two tenants, multiple search
+scenarios and concurrency levels.
+
+- Requests attempted: 1,000
+- Successful requests: 0
+- Failed requests: 1,000
+- Observed HTTP status: 401
+
+This indicates that authenticated API performance was
+not successfully measured in this execution.
+
+No throughput or latency conclusions should be drawn
+from this failed benchmark.
+
+The database record counts are verified separately
+and should not be interpreted as proof of successful
+API load testing.
