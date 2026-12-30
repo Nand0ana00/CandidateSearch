@@ -113,4 +113,3 @@ See [Submission Disclosure](docs/submission-disclosure.md) for:
 
 See the `docs/` directory for architecture, database design,
 security, API documentation, setup instructions and operational guidance.
-

@@ -62,3 +62,4 @@ performance/results/tenant2_90000_from_10000.csv
 
 # Published build output
 publish/
+backend/CandidateSearch.API/appsettings.Development.json
