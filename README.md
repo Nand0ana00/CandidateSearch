@@ -84,3 +84,33 @@ The application implements JWT authentication, password hashing and tenant-level
 
 See these files for environment setup, benchmarking,
 tenant verification, troubleshooting and known limitations.
+
+---
+
+## Assessment Submission Notes
+
+Refer to [Submission Disclosure](docs/submission-disclosure.md)
+for:
+
+- Completed and partially completed requirements.
+- Unfinished tasks and technical limitations.
+- AI tool usage disclosure.
+- Testing and verification evidence.
+- Actual development time.
+- Future improvements.
+
+
+## Submission Information
+
+See [Submission Disclosure](docs/submission-disclosure.md) for:
+
+- Completed, partially completed and unverified requirements.
+- AI tool usage disclosure.
+- Testing and verification results.
+- Development challenges and assumptions.
+- Actual development duration.
+- Future improvements.
+
+See the `docs/` directory for architecture, database design,
+security, API documentation, setup instructions and operational guidance.
+
